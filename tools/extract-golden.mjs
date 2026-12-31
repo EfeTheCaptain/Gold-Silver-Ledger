@@ -1,0 +1,140 @@
+/* tools/extract-golden.mjs — regenerates the golden fixtures FROM THE REAL WORKBOOK, so the
+ * engine tests validate against the spreadsheet itself rather than a hand-typed transcription.
+ * Read-only: never writes to the workbook. Re-run if the workbook changes (it should not).
+ * Usage: node tools/extract-golden.mjs            (defaults to fixtures/private/gumus-satis.xlsx when present, else fixtures/sample-ledger.xlsx)
+ *        node tools/extract-golden.mjs "path/to/file.xlsx"
+ * Output: <source dir>/<golden|sample>-ledger.json + <source dir>/<golden|sample>-expected.json
+ */
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, resolve } from 'node:path';
+import { allocate } from '../js/engine/lofo.js';
+import { computeBuckets } from '../js/engine/buckets.js';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(HERE, '..');
+const PRIVATE_SRC = join(ROOT, 'fixtures', 'private', 'gumus-satis.xlsx');
+const SAMPLE_SRC = join(ROOT, 'fixtures', 'sample-ledger.xlsx');
+const SRC = process.argv[2] || (existsSync(PRIVATE_SRC) ? PRIVATE_SRC : SAMPLE_SRC);
+const IS_PRIVATE = SRC.indexOf('private') !== -1;
+
+// SheetJS is a UMD browser bundle; load it into this module without npm.
+const src = readFileSync(join(ROOT, 'vendor', 'xlsx.full.min.js'), 'utf8');
+const load = new Function('var module=undefined,exports=undefined,globalThis=globalThis;' + src + ';return XLSX;');
+const XLSX = load();
+
+const wb = XLSX.read(readFileSync(SRC), { type: 'buffer', cellDates: false });
+const ws = wb.Sheets['Sheet1'] || wb.Sheets[wb.SheetNames[0]];
+const REF = ws['!ref'];
+const range = XLSX.utils.decode_range(REF);
+const cell = (r, c) => { const x = ws[XLSX.utils.encode_cell({ r, c })]; return x ? x.v : null; };
+const num = (v) => (typeof v === 'number' ? v : null);
+
+const rows = [];
+for (let r = 1; r <= range.e.r; r++) {          // r is 0-based; sheet row = r+1
+  const sheetRow = r + 1;
+  const a = num(cell(r, 0));                     // A grams bought
+  const b = num(cell(r, 1));                     // B buy rate
+  const d = num(cell(r, 3));                     // D grams sold
+  const e = num(cell(r, 4));                     // E sell rate
+  const h = num(cell(r, 7));                     // H stored "Akıllı Gramaj" (ground truth for A1)
+  const buy = a != null && a !== 0;
+  const sell = d != null && d !== 0;
+  if (!buy && !sell) continue;
+  const row = {
+    sheetRow,
+    kind: buy ? 'buy' : 'sell',
+    grams: buy ? a : d,
+    rate: buy ? b : e,
+    storedH: h,                                   // null on sells
+    tl: (buy ? a * b : d * e),
+  };
+  rows.push(row);
+}
+
+// Bank-record dates supplied by the user (docs/SPEC.md §2). Optional per-row data only.
+const DATES = IS_PRIVATE
+  ? JSON.parse(readFileSync(join(ROOT, 'fixtures', 'private', 'golden-dates.json'), 'utf8'))
+  : { 2: '2025-01-15', 20: '2025-02-20' };
+for (const row of rows) if (DATES[row.sheetRow]) row.date = DATES[row.sheetRow];
+
+// Band maths come from the real engine (same as tools/extract-sample-expected.mjs).
+const ledgerRows = rows.map((r) => ({
+  sheetRow: r.sheetRow,
+  kind: r.kind,
+  grams: r.grams,
+  rate: r.rate,
+  date: r.date,
+  id: r.sheetRow,
+}));
+const ledger = allocate(ledgerRows);
+const buckets = computeBuckets(ledger, 8);
+
+const buys = rows.filter((x) => x.kind === 'buy');
+const sells = rows.filter((x) => x.kind === 'sell');
+const sum = (xs, f) => xs.reduce((s, x) => s + f(x), 0);
+
+const gramsBought = sum(buys, (x) => x.grams);
+const gramsSold = sum(sells, (x) => x.grams);
+const totalCost = sum(buys, (x) => x.tl);
+const totalRevenue = sum(sells, (x) => x.tl);
+const heldByRow = {};
+for (const b of buys) if (b.storedH != null && b.storedH > 0) heldByRow[b.sheetRow] = b.storedH;
+const heldCost = sum(buys, (x) => (x.storedH || 0) * x.rate);
+const gramsHeldColH = sum(buys, (x) => x.storedH || 0);
+
+// Realised under the sheet's own rule: revenue minus cost of grams the rule says were consumed.
+const consumedCost = totalCost - heldCost;
+const realised = totalRevenue - consumedCost;
+
+const expected = {
+  source: SRC.replace(ROOT, '.').replace(/\\/g, '/'),
+  sheetRef: REF,
+  counts: { rows: rows.length, buys: buys.length, sells: sells.length },
+  gramsBought, gramsSold, gramsHeld: gramsBought - gramsSold,
+  totalCost, totalRevenue,
+  avgBuyRateAll: totalCost / gramsBought,
+  heldCost,
+  heldAvgRate: heldCost / gramsHeldColH,
+  gramsHeldFromColumnH: gramsHeldColH,
+  realised,
+  breakEvenRate: (totalCost - totalRevenue) / (gramsBought - gramsSold),
+  bands: {
+    edge: 8,
+    low: Math.round(buckets.low.grams * 1e6) / 1e6,
+    mid: Math.round(buckets.mid.grams * 1e6) / 1e6,
+    high: Math.round(buckets.high.grams * 1e6) / 1e6,
+  },
+  datedRows: DATES,
+  tolerance: { money: 1e-4, grams: 1e-4, rate: 1e-6, identity: 2e-5 },
+  note: 'Generated by tools/extract-golden.mjs from the source workbook. edge 8 is human-supplied; bands are computed with the real engine; dated rows are keyed by sheetRow.',
+};
+
+const OUT_DIR = IS_PRIVATE ? join(ROOT, 'fixtures', 'private') : join(ROOT, 'fixtures');
+const OUT_LEDGER = join(OUT_DIR, IS_PRIVATE ? 'golden-ledger.json' : 'sample-ledger.json');
+const OUT_EXPECTED = join(OUT_DIR, IS_PRIVATE ? 'golden-expected.json' : 'sample-expected.json');
+
+writeFileSync(OUT_LEDGER,
+  JSON.stringify({ generatedFrom: expected.source, sheetRef: REF, rows }, null, 2) + '\n', 'utf8');
+writeFileSync(OUT_EXPECTED, JSON.stringify(expected, null, 2) + '\n', 'utf8');
+
+console.log(JSON.stringify({
+  file: SRC.replace(ROOT, '.'),
+  ref: REF,
+  rows: rows.length,
+  buys: buys.length,
+  sells: sells.length,
+  gramsBought: +gramsBought.toFixed(4),
+  gramsSold: +gramsSold.toFixed(4),
+  gramsHeld: +(gramsBought - gramsSold).toFixed(4),
+  totalCost: +totalCost.toFixed(4),
+  totalRevenue: +totalRevenue.toFixed(4),
+  heldCost: +heldCost.toFixed(4),
+  gramsHeldColH: +gramsHeldColH.toFixed(4),
+  heldAvgRate: +(heldCost / gramsHeldColH).toFixed(6),
+  realised: +realised.toFixed(4),
+  breakEvenRate: +expected.breakEvenRate.toFixed(6),
+  heldLots: Object.keys(heldByRow).length,
+  sellRowsMissingH: sells.filter((s) => s.storedH != null).length,
+  buyRowsMissingH: buys.filter((b) => b.storedH == null).length,
+}, null, 2));

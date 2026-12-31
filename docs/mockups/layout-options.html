@@ -1,0 +1,512 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silver Ledger - Layout Options (wireframes)</title>
+<style>
+  :root{
+    --bg:#0b1220; --frame:#0e1626; --card:#16213a; --panel:#0f1a2e;
+    --line:#64748b; --txt:#e2e8f0; --mut:#94a3b8;
+    --green:#34d399; --red:#f87171; --sil:#cbd5e1; --gold:#fbbf24;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.45}
+  .wrap{max-width:1400px;margin:0 auto;padding:18px 20px 56px}
+  h1{font-size:28px;margin:0 0 6px}
+  h2{font-size:24px;margin:34px 0 4px}
+  p.intro{margin:0 0 10px}
+  .anchors{margin:10px 0 16px;display:flex;flex-wrap:wrap;gap:6px 16px}
+  .anchors a{color:var(--mut);text-decoration:none;font-size:15px}
+  .anchors a:hover{color:var(--txt)}
+  .shared{border:1px dashed var(--line);background:var(--card);padding:10px 12px;margin:12px 0}
+  .shared b{font-size:15px;display:block;margin-bottom:4px}
+  .shared ul{margin:2px 0 0 18px;padding:0}
+  .shared li{margin:2px 0}
+  .btn{display:inline-block;border:1px solid var(--line);background:var(--panel);color:var(--txt);padding:1px 9px;margin-right:5px;font-size:14px}
+  .btn.on{border-color:var(--gold);color:var(--gold);background:#2a2115}
+  .mut{font-size:13px;color:var(--mut);font-style:italic}
+  .best{color:var(--mut);margin:0 0 8px}
+  .tradeoff{color:var(--mut);font-style:italic;margin:8px 0 0}
+  .frame{border:1.5px dashed var(--line);background:var(--frame);padding:12px;margin:8px 0;max-width:1340px;width:100%}
+  .hrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .hcell{border:1px dashed var(--line);padding:5px 9px;background:var(--panel);font-size:15px}
+  .hcell.nav{flex:1 1 240px;text-align:center;color:var(--mut);display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+  .hcell.nav .on{color:var(--gold);font-weight:bold}
+  .hcell .rate{border:1px dashed var(--line);background:var(--frame);padding:2px 8px;font-size:15px}
+  .hcell .edit{color:var(--mut);font-size:12px}
+  .gear{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:1.5px dashed var(--line);background:var(--panel);color:var(--gold);font-size:14px;vertical-align:middle}
+  .frow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0}
+  .frow .chk{color:var(--mut);font-size:14px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+  .row > *{min-width:0}
+  .grow{flex:1 1 320px}
+  .c2{flex:2 1 380px}
+  .c1{flex:1 1 280px}
+  .fixed{flex:0 0 280px;max-width:100%}
+  .grid{display:grid;gap:10px}
+  .cols3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .span2{grid-column:span 2}
+  .wb,.card{border:1.5px dashed var(--line);background:var(--card);padding:9px 11px;min-width:0}
+  .wb{margin:0}
+  .card{margin:0}
+  .stack{display:flex;flex-direction:column;gap:10px}
+  .wb > b,.card > b{display:block;margin-bottom:4px;font-size:15px}
+  .v18{font-size:18px}
+  .v20{font-size:20px}
+  .v22{font-size:22px}
+  .v24{font-size:24px;font-weight:bold}
+  .valgreen{color:var(--green)}
+  .valred{color:var(--red)}
+  .valsil{color:var(--sil)}
+  .valgold{color:var(--gold)}
+  .chip{display:inline-block;border:1px dashed var(--line);background:var(--panel);color:var(--txt);padding:1px 9px;margin:2px 5px 2px 0;font-size:14px;white-space:nowrap}
+  .chip.green{color:var(--green);border-color:var(--green)}
+  .lane{display:flex;gap:10px;align-items:center;margin:6px 0}
+  .lane .l{font-size:17px;white-space:nowrap;color:var(--sil)}
+  .lane .l b{color:var(--gold)}
+  .lane .t{flex:1;min-width:80px}
+  .lane.tall{min-height:56px}
+  .track{display:block;border:1px dashed var(--line);background:var(--panel);height:14px;position:relative;width:100%}
+  .track .seg{position:absolute;top:0;bottom:0;background:var(--sil)}
+  .track .seg.mid{opacity:.75}
+  .track .seg.high{opacity:.5}
+  .track .mark{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--gold)}
+  .slider{position:relative;height:18px;margin:10px 0 8px}
+  .sl-track{position:absolute;left:0;right:0;top:5px;height:8px;background:var(--bg);border:1px dashed var(--line);border-radius:4px}
+  .sl-knob{position:absolute;top:2px;width:16px;height:16px;background:var(--gold);border-radius:50%;margin-left:-8px}
+  .tiles{display:flex;gap:8px;flex-wrap:wrap}
+  .tile{flex:1 1 150px;min-width:120px;border:1.5px dashed var(--line);background:var(--card);padding:8px 10px;text-align:center}
+  .tile .t{font-size:13px;color:var(--mut);margin-bottom:2px}
+  .tile.big{min-height:96px}
+  .note-inline{color:var(--mut);font-size:13px;font-style:italic}
+  .bar{border:1px dashed var(--line);background:var(--panel);height:24px;position:relative;margin:6px 0;overflow:hidden}
+  .bar .b1{position:absolute;top:0;bottom:0;left:0;width:29.4%;background:var(--sil);opacity:.55}
+  .bar .b2{position:absolute;top:0;bottom:0;left:29.4%;width:48.1%;background:var(--sil);opacity:.8}
+  .bar .b3{position:absolute;top:0;bottom:0;left:77.5%;width:22.5%;background:var(--gold)}
+  .legendrow{display:flex;flex-wrap:wrap;gap:4px 2px;margin-top:4px}
+  @media (max-width:820px){
+    .cols3{grid-template-columns:minmax(0,1fr)}
+    .span2{grid-column:auto}
+    .fixed{flex:1 1 100%}
+    .lane .l{white-space:normal;font-size:15px}
+    .lane{flex-wrap:wrap}
+    .lane .t{flex:1 1 100%}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Silver Ledger - Layout Options (wireframes)</h1>
+  <p class="intro">Dumb boxes and plain text only - pick a direction and I will build it. Every option: uses the full page width on a big screen, keeps the editable Rate field in the header, has a gear Settings button, and lets text size scale (Small / Medium / Large / XL, saved on the device).</p>
+  <nav class="anchors">
+    <a href="#opt1">1 Wide Workbench</a>
+    <a href="#opt2">2 Card Grid</a>
+    <a href="#opt3">3 Left Rail + Stage</a>
+    <a href="#opt4">4 Split Map / Explorer</a>
+    <a href="#opt5">5 Tabbed Focus</a>
+    <a href="#opt6">6 Stacked Rows</a>
+  </nav>
+
+  <div class="shared">
+    <b>Settings popover (same in every option - opens from the gear)</b>
+    <div>
+      <span class="btn on">S</span><span class="btn">M</span><span class="btn">L</span><span class="btn">XL</span>
+      &nbsp;&nbsp;Theme: <span class="btn">Auto</span><span class="btn">Dark</span><span class="btn">Light</span>
+    </div>
+    <div class="mut">Text sizes use one scale (body, labels, values); nothing breaks when enlarged.</div>
+  </div>
+
+  <div class="shared">
+    <b>What changes in every option</b>
+    <ul>
+      <li>Rate Map lanes are wide: band name, grams and average rate sit on ONE line next to a full-width track.</li>
+      <li>Rate Explorer shows three fixed result tiles UNDER a full-width slider: Rate, Held Value, All-In. Nothing moves or wraps while dragging.</li>
+      <li>Ledger summary strip becomes three stat tiles using the same sign colours: cost -, revenue +, held grams shown in silver-grey.</li>
+    </ul>
+  </div>
+
+  <!-- ============================== OPTION 1 ============================== -->
+  <section id="opt1">
+    <h2>Option 1 - Wide Workbench (Recommended)</h2>
+    <p class="best">Best for: big screens; everything visible with a clear hero.</p>
+    <div class="frame">
+      <div class="hrow">
+        <div class="hcell"><b>Gümüş Defteri</b></div>
+        <div class="hcell nav"><span class="on">[Bands]</span><span>[Dashboard]</span><span>[Ledger]</span><span>[Data]</span></div>
+        <div class="hcell">Rate: <span class="rate">104.00 TL/g <span class="edit">[edit]</span></span> <span class="gear">⚙</span></div>
+      </div>
+      <div class="frow">
+        <span class="chk">[ ] Plain decimals</span>
+        <span class="chk">Last saved: 10:54</span>
+      </div>
+      <div class="wb" style="margin-bottom:10px">
+        <b>Rate Map &nbsp;<span class="note-inline">Band Edge +/- <span class="btn">[ 8 ] TL/g</span></span></b>
+        <div class="lane"><span class="l"><b>Low</b> - 46 g - avg 113.33 TL/g</span><span class="t"><span class="track"><span class="seg" style="left:0;width:29.4%"></span><span class="mark" style="left:1%"></span><span class="mark" style="left:30%"></span></span></span></div>
+        <div class="lane"><span class="l"><b>Mid</b> - 157 g - avg 124.13 TL/g</span><span class="t"><span class="track"><span class="seg mid" style="left:29.4%;width:48.1%"></span><span class="mark" style="left:7%"></span><span class="mark" style="left:42%"></span></span></span></div>
+        <div class="lane"><span class="l"><b>High</b> - 58 g - avg 140.07 TL/g</span><span class="t"><span class="track"><span class="seg high" style="left:77.5%;width:22.5%"></span><span class="mark" style="left:77%"></span></span></span></div>
+        <div class="legendrow">
+          <span class="chip">Market Ref 70.54</span>
+          <span class="chip">Active 104.00</span>
+          <span class="chip">Break-even 105.36</span>
+          <span class="chip">Held Avg 125.766284</span>
+        </div>
+      </div>
+      <div class="row">
+        <div class="card grow">
+          <b>Rate Explorer</b>
+          <div class="note-inline">If all held grams were valued at this rate:</div>
+          <div class="slider"><span class="sl-track"></span><span class="sl-knob" style="left:55%"></span></div>
+          <div class="tiles">
+            <div class="tile"><div class="t">Rate</div><span class="v20">104.00 TL/g</span></div>
+            <div class="tile"><div class="t">Held Value</div><span class="v20 valred">-9,533.39 TL</span></div>
+            <div class="tile"><div class="t">All-In</div><span class="v20 valgreen">+2,935.63 TL</span></div>
+          </div>
+          <div class="note-inline" style="margin-top:6px">Preview only - does not change your active rate.</div>
+        </div>
+        <div class="fixed stack">
+          <div class="card">
+            <b>Gram Distribution</b>
+            <div class="bar"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
+            <div class="lane"><span class="l">Low 46 g - 29.4%</span></div>
+            <div class="lane"><span class="l">Mid 157 g - 48.1%</span></div>
+            <div class="lane"><span class="l">High 58 g - 22.5%</span></div>
+          </div>
+          <div class="card">
+            <b>Held Position</b>
+            <div class="lane"><span class="l v18 valsil">Held 261 g</span></div>
+            <div class="lane"><span class="l v18">Avg 125.766284 TL/g</span></div>
+            <div class="lane"><span class="l v18">Break-even 105.36 TL/g</span></div>
+          </div>
+          <div class="card">
+            <b>Distance to Market Reference</b>
+            <div class="legendrow">
+              <span class="chip">Low +53.6%</span>
+              <span class="chip">Mid +64.8%</span>
+              <span class="chip">High +95.4%</span>
+              <span class="chip green">Totals Match</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="tradeoff">Trade-off: slightly more scrolling than the tabbed option; the right column is narrower.</p>
+  </section>
+
+  <!-- ============================== OPTION 2 ============================== -->
+  <section id="opt2">
+    <h2>Option 2 - Card Grid</h2>
+    <p class="best">Best for: consistency with Dashboard; every block is the same card style.</p>
+    <div class="frame">
+      <div class="hrow">
+        <div class="hcell"><b>Gümüş Defteri</b></div>
+        <div class="hcell nav"><span class="on">[Bands]</span><span>[Dashboard]</span><span>[Ledger]</span><span>[Data]</span></div>
+        <div class="hcell">Rate: <span class="rate">104.00 TL/g <span class="edit">[edit]</span></span> <span class="gear">⚙</span></div>
+      </div>
+      <div class="frow">
+        <span class="chk">[ ] Plain decimals</span>
+        <span class="chk">Last saved: 10:54</span>
+      </div>
+      <div class="grid cols3">
+        <div class="wb span2">
+          <b>Rate Map</b>
+          <div class="lane"><span class="l"><b>Low</b> 46 g / 113.33 TL/g</span><span class="t"><span class="track"><span class="seg" style="left:0;width:29.4%"></span></span></span></div>
+          <div class="lane"><span class="l"><b>Mid</b> 157 g / 124.13 TL/g</span><span class="t"><span class="track"><span class="seg mid" style="left:29.4%;width:48.1%"></span></span></span></div>
+          <div class="lane"><span class="l"><b>High</b> 58 g / 140.07 TL/g</span><span class="t"><span class="track"><span class="seg high" style="left:77.5%;width:22.5%"></span></span></span></div>
+        </div>
+        <div class="wb">
+          <b>Band Edge</b>
+          <div class="v20">[ 8 ] TL/g</div>
+          <div class="note-inline">Step change in the edge marker.</div>
+          <div style="margin-top:6px"><span class="chip green">Totals Match</span></div>
+        </div>
+        <div class="wb span2">
+          <b>Rate Explorer</b>
+          <div class="note-inline">If all held grams were valued at this rate:</div>
+          <div class="slider"><span class="sl-track"></span><span class="sl-knob" style="left:55%"></span></div>
+          <div class="tiles">
+            <div class="tile"><div class="t">Rate</div><span class="v20">104.00 TL/g</span></div>
+            <div class="tile"><div class="t">Held Value</div><span class="v20 valred">-9,533.39 TL</span></div>
+            <div class="tile"><div class="t">All-In</div><span class="v20 valgreen">+2,935.63 TL</span></div>
+          </div>
+        </div>
+        <div class="wb">
+          <b>Gram Distribution</b>
+          <div class="bar"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
+          <div class="lane"><span class="l">Low 46 g - 29.4%</span></div>
+          <div class="lane"><span class="l">Mid 157 g - 48.1%</span></div>
+          <div class="lane"><span class="l">High 58 g - 22.5%</span></div>
+        </div>
+        <div class="wb">
+          <b>Held Position</b>
+          <div class="lane"><span class="l v18 valsil">Held 261 g</span></div>
+          <div class="lane"><span class="l v18">Avg 125.766284 TL/g</span></div>
+          <div class="lane"><span class="l v18">Break-even 105.36 TL/g</span></div>
+        </div>
+        <div class="wb">
+          <b>Legend</b>
+          <div class="legendrow">
+            <span class="chip">Market Ref 70.54</span>
+            <span class="chip">Active 104.00</span>
+            <span class="chip">Break-even 105.36</span>
+            <span class="chip">Held Avg 125.766284</span>
+          </div>
+        </div>
+        <div class="wb">
+          <b>Distance to Market Reference</b>
+          <div class="legendrow">
+            <span class="chip">Low +53.6%</span>
+            <span class="chip">Mid +64.8%</span>
+            <span class="chip">High +95.4%</span>
+            <span class="chip green">Totals Match</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="tradeoff">Trade-off: more card borders; the map gets 2/3 of the width instead of full width.</p>
+  </section>
+
+  <!-- ============================== OPTION 3 ============================== -->
+  <section id="opt3">
+    <h2>Option 3 - Left Rail + Stage</h2>
+    <p class="best">Best for: keeping controls and legend always in view while the big map stays wide.</p>
+    <div class="frame">
+      <div class="hrow">
+        <div class="hcell"><b>Gümüş Defteri</b></div>
+        <div class="hcell nav"><span class="on">[Bands]</span><span>[Dashboard]</span><span>[Ledger]</span><span>[Data]</span></div>
+        <div class="hcell">Rate: <span class="rate">104.00 TL/g <span class="edit">[edit]</span></span> <span class="gear">⚙</span></div>
+      </div>
+      <div class="frow">
+        <span class="chk">[ ] Plain decimals</span>
+        <span class="chk">Last saved: 10:54</span>
+      </div>
+      <div class="row">
+        <div class="fixed stack">
+          <div class="card">
+            <b>Band Edge</b>
+            <div class="v20">[ 8 ] TL/g</div>
+            <div class="note-inline">Step change in the edge marker.</div>
+          </div>
+          <div class="card">
+            <b>Legend</b>
+            <div class="legendrow">
+              <span class="chip">Market Ref 70.54</span>
+              <span class="chip">Active 104.00</span>
+              <span class="chip">Break-even 105.36</span>
+              <span class="chip">Held Avg 125.766284</span>
+            </div>
+          </div>
+          <div class="card">
+            <b>Held Position</b>
+            <div class="lane"><span class="l v18 valsil">Held 261 g</span></div>
+            <div class="lane"><span class="l v18">Avg 125.766284 TL/g</span></div>
+            <div class="lane"><span class="l v18">Break-even 105.36 TL/g</span></div>
+          </div>
+          <div class="card">
+            <b>Distance to Market</b>
+            <div class="legendrow">
+              <span class="chip">Low +53.6%</span>
+              <span class="chip">Mid +64.8%</span>
+              <span class="chip">High +95.4%</span>
+              <span class="chip green">Totals Match</span>
+            </div>
+          </div>
+        </div>
+        <div class="grow stack">
+          <div class="card">
+            <b>Rate Map</b>
+            <div class="lane tall"><span class="l"><b>Low</b> - 46 g - avg 113.33 TL/g</span><span class="t"><span class="track"><span class="seg" style="left:0;width:29.4%"></span><span class="mark" style="left:1%"></span></span></span></div>
+            <div class="lane tall"><span class="l"><b>Mid</b> - 157 g - avg 124.13 TL/g</span><span class="t"><span class="track"><span class="seg mid" style="left:29.4%;width:48.1%"></span><span class="mark" style="left:42%"></span></span></span></div>
+            <div class="lane tall"><span class="l"><b>High</b> - 58 g - avg 140.07 TL/g</span><span class="t"><span class="track"><span class="seg high" style="left:77.5%;width:22.5%"></span><span class="mark" style="left:77%"></span></span></span></div>
+          </div>
+          <div class="card">
+            <b>Rate Explorer</b>
+            <div class="note-inline">If all held grams were valued at this rate:</div>
+            <div class="slider"><span class="sl-track"></span><span class="sl-knob" style="left:55%"></span></div>
+            <div class="tiles">
+              <div class="tile"><div class="t">Rate</div><span class="v20">104.00 TL/g</span></div>
+              <div class="tile"><div class="t">Held Value</div><span class="v20 valred">-9,533.39 TL</span></div>
+              <div class="tile"><div class="t">All-In</div><span class="v20 valgreen">+2,935.63 TL</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="tradeoff">Trade-off: on medium widths the stage gets narrower; the rail collapses to the top on phone.</p>
+  </section>
+
+  <!-- ============================== OPTION 4 ============================== -->
+  <section id="opt4">
+    <h2>Option 4 - Split Map / Explorer</h2>
+    <p class="best">Best for: seeing the map and the explorer side by side without scrolling.</p>
+    <div class="frame">
+      <div class="hrow">
+        <div class="hcell"><b>Gümüş Defteri</b></div>
+        <div class="hcell nav"><span class="on">[Bands]</span><span>[Dashboard]</span><span>[Ledger]</span><span>[Data]</span></div>
+        <div class="hcell">Rate: <span class="rate">104.00 TL/g <span class="edit">[edit]</span></span> <span class="gear">⚙</span></div>
+      </div>
+      <div class="frow">
+        <span class="chk">[ ] Plain decimals</span>
+        <span class="chk">Last saved: 10:54</span>
+      </div>
+      <div class="row" style="margin-bottom:10px">
+        <div class="card c2">
+          <b>Rate Map &nbsp;<span class="note-inline">Band Edge +/- <span class="btn">[ 8 ] TL/g</span></span></b>
+          <div class="lane"><span class="l"><b>Low</b> - 46 g - avg 113.33 TL/g</span><span class="t"><span class="track"><span class="seg" style="left:0;width:29.4%"></span><span class="mark" style="left:1%"></span></span></span></div>
+          <div class="lane"><span class="l"><b>Mid</b> - 157 g - avg 124.13 TL/g</span><span class="t"><span class="track"><span class="seg mid" style="left:29.4%;width:48.1%"></span><span class="mark" style="left:42%"></span></span></span></div>
+          <div class="lane"><span class="l"><b>High</b> - 58 g - avg 140.07 TL/g</span><span class="t"><span class="track"><span class="seg high" style="left:77.5%;width:22.5%"></span><span class="mark" style="left:77%"></span></span></span></div>
+        </div>
+        <div class="card c1">
+          <b>Rate Explorer</b>
+          <div class="note-inline">If all held grams were valued at this rate:</div>
+          <div class="slider"><span class="sl-track"></span><span class="sl-knob" style="left:55%"></span></div>
+          <div class="lane"><span class="l v18">Rate 104.00 TL/g</span></div>
+          <div class="lane"><span class="l v18 valred">Held Value -9,533.39 TL</span></div>
+          <div class="lane"><span class="l v18 valgreen">All-In +2,935.63 TL</span></div>
+        </div>
+      </div>
+      <div class="grid cols3">
+        <div class="wb">
+          <b>Gram Distribution</b>
+          <div class="bar"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
+          <div class="lane"><span class="l">Low 46 g - 29.4%</span></div>
+          <div class="lane"><span class="l">Mid 157 g - 48.1%</span></div>
+          <div class="lane"><span class="l">High 58 g - 22.5%</span></div>
+        </div>
+        <div class="wb">
+          <b>Held Position</b>
+          <div class="lane"><span class="l v18 valsil">Held 261 g</span></div>
+          <div class="lane"><span class="l v18">Avg 125.766284 TL/g</span></div>
+          <div class="lane"><span class="l v18">Break-even 105.36 TL/g</span></div>
+        </div>
+        <div class="wb">
+          <b>Distance to Market Reference</b>
+          <div class="legendrow">
+            <span class="chip">Low +53.6%</span>
+            <span class="chip">Mid +64.8%</span>
+            <span class="chip">High +95.4%</span>
+            <span class="chip green">Totals Match</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="tradeoff">Trade-off: explorer numbers stack vertically; the map gets ~58% of the page width.</p>
+  </section>
+
+  <!-- ============================== OPTION 5 ============================== -->
+  <section id="opt5">
+    <h2>Option 5 - Tabbed Focus</h2>
+    <p class="best">Best for: zero clutter; one big readable panel at a time.</p>
+    <div class="frame">
+      <div class="hrow">
+        <div class="hcell"><b>Gümüş Defteri</b></div>
+        <div class="hcell nav"><span class="on">[Bands]</span><span>[Dashboard]</span><span>[Ledger]</span><span>[Data]</span></div>
+        <div class="hcell">Rate: <span class="rate">104.00 TL/g <span class="edit">[edit]</span></span> <span class="gear">⚙</span></div>
+      </div>
+      <div class="frow">
+        <span class="chk">[ ] Plain decimals</span>
+        <span class="chk">Last saved: 10:54</span>
+      </div>
+      <div class="grid cols3" style="margin-bottom:10px">
+        <div class="tile"><div class="t">Held</div><span class="v22 valsil">261 g</span></div>
+        <div class="tile"><div class="t">Avg</div><span class="v22">125.766284 TL/g</span></div>
+        <div class="tile"><div class="t">Break-even</div><span class="v22">99.45 TL/g</span></div>
+      </div>
+      <div class="card">
+        <div class="legendrow" style="margin-bottom:8px">
+          <span class="chip" style="border-color:var(--gold);color:var(--gold)">[Rate Map]</span>
+          <span class="chip">[Rate Explorer]</span>
+          <span class="chip">[Distribution &amp; Details]</span>
+        </div>
+        <div class="lane tall"><span class="l"><b>Low</b> - 46 g - avg 113.33 TL/g</span><span class="t"><span class="track"><span class="seg" style="left:0;width:29.4%"></span><span class="mark" style="left:1%"></span></span></span></div>
+        <div class="lane tall"><span class="l"><b>Mid</b> - 157 g - avg 124.13 TL/g</span><span class="t"><span class="track"><span class="seg mid" style="left:29.4%;width:48.1%"></span><span class="mark" style="left:42%"></span></span></span></div>
+        <div class="lane tall"><span class="l"><b>High</b> - 58 g - avg 140.07 TL/g</span><span class="t"><span class="track"><span class="seg high" style="left:77.5%;width:22.5%"></span><span class="mark" style="left:77%"></span></span></span></div>
+        <div class="legendrow">
+          <span class="chip">Market Ref 70.54</span>
+          <span class="chip">Active 104.00</span>
+          <span class="chip">Break-even 105.36</span>
+          <span class="chip">Held Avg 125.766284</span>
+          <span class="chip green">Totals Match</span>
+        </div>
+      </div>
+      <div class="note-inline" style="margin-top:8px">Other tabs swap this big panel: Explorer = big slider + 3 large tiles; Distribution &amp; Details = bar, shares, distance chips.</div>
+    </div>
+    <p class="tradeoff">Trade-off: Explorer and distribution need one extra click; only one panel is visible at a time.</p>
+  </section>
+
+  <!-- ============================== OPTION 6 ============================== -->
+  <section id="opt6">
+    <h2>Option 6 - Stacked Full-Width Rows (Large Type)</h2>
+    <p class="best">Best for: maximum readability and largest text; simple linear scroll.</p>
+    <div class="frame">
+      <div class="hrow">
+        <div class="hcell"><b>Gümüş Defteri</b></div>
+        <div class="hcell nav"><span class="on">[Bands]</span><span>[Dashboard]</span><span>[Ledger]</span><span>[Data]</span></div>
+        <div class="hcell">Rate: <span class="rate">104.00 TL/g <span class="edit">[edit]</span></span> <span class="gear">⚙</span></div>
+      </div>
+      <div class="frow">
+        <span class="chk">[ ] Plain decimals</span>
+        <span class="chk">Last saved: 10:54</span>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <b>Band Edge</b>
+          <div class="row" style="align-items:center">
+            <div class="grow note-inline">Edge step explanation (one line).</div>
+            <div class="v22">[ 8 ] TL/g</div>
+          </div>
+        </div>
+        <div class="card">
+          <b>Rate Map</b>
+          <div class="lane"><span class="l"><b>Low</b> - 46 g - avg 113.33 TL/g</span><span class="t"><span class="track"><span class="seg" style="left:0;width:29.4%"></span><span class="mark" style="left:1%"></span></span></span></div>
+          <div class="lane"><span class="l"><b>Mid</b> - 157 g - avg 124.13 TL/g</span><span class="t"><span class="track"><span class="seg mid" style="left:29.4%;width:48.1%"></span><span class="mark" style="left:42%"></span></span></span></div>
+          <div class="lane"><span class="l"><b>High</b> - 58 g - avg 140.07 TL/g</span><span class="t"><span class="track"><span class="seg high" style="left:77.5%;width:22.5%"></span><span class="mark" style="left:77%"></span></span></span></div>
+          <div class="legendrow">
+            <span class="chip">Market Ref 70.54</span>
+            <span class="chip">Active 104.00</span>
+            <span class="chip">Break-even 105.36</span>
+            <span class="chip">Held Avg 125.766284</span>
+          </div>
+        </div>
+        <div class="card">
+          <b>Rate Explorer <span class="note-inline">- if all held grams were valued at this rate:</span></b>
+          <div class="slider"><span class="sl-track"></span><span class="sl-knob" style="left:55%"></span></div>
+          <div class="tiles">
+            <div class="tile big"><div class="t">Rate</div><span class="v24">104.00 TL/g</span></div>
+            <div class="tile big"><div class="t">Held Value</div><span class="v24 valred">-9,533.39 TL</span></div>
+            <div class="tile big"><div class="t">All-In</div><span class="v24 valgreen">+2,935.63 TL</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <b>Gram Distribution</b>
+          <div class="bar"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
+          <div class="tiles">
+            <div class="tile"><div class="t">Low</div><span class="v20">46 g - 29.4%</span></div>
+            <div class="tile"><div class="t">Mid</div><span class="v20">157 g - 48.1%</span></div>
+            <div class="tile"><div class="t">High</div><span class="v20">58 g - 22.5%</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <b>Position Summary</b>
+          <div class="tiles">
+            <div class="tile"><div class="t">Held</div><span class="v20 valsil">261 g</span></div>
+            <div class="tile"><div class="t">Avg</div><span class="v20">125.766284 TL/g</span></div>
+            <div class="tile"><div class="t">Break-even</div><span class="v20">99.45 TL/g</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <b>Distance to Market Reference</b>
+          <div class="legendrow">
+            <span class="chip">Low +53.6%</span>
+            <span class="chip">Mid +64.8%</span>
+            <span class="chip">High +95.4%</span>
+            <span class="chip green">Totals Match</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="tradeoff">Trade-off: taller page; you scroll to see the lower blocks.</p>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+﻿# User's own workbooks and exports stay local, never in git
+Gümüş Satış.xlsx
+Gümüş Satis.xlsx
+*.xlsx
+!fixtures/sample-ledger.xlsx
+exports/
+fixtures/private/
+*.tmp
+node_modules/
+.DS_Store
+.env*
+keys/
+service.json
+test/artifacts/
+*.log

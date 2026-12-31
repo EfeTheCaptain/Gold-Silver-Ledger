@@ -1,0 +1,240 @@
+{
+  "generatedFrom": "fixtures/sample-ledger.xlsx",
+  "sheetRef": "A1:H30",
+  "rows": [
+    {
+      "sheetRow": 2,
+      "kind": "buy",
+      "grams": 40,
+      "rate": 92,
+      "storedH": 0,
+      "tl": 3680,
+      "date": "2025-01-15"
+    },
+    {
+      "sheetRow": 3,
+      "kind": "buy",
+      "grams": 25,
+      "rate": 88,
+      "storedH": 0,
+      "tl": 2200
+    },
+    {
+      "sheetRow": 4,
+      "kind": "buy",
+      "grams": 60,
+      "rate": 121,
+      "storedH": 60,
+      "tl": 7260
+    },
+    {
+      "sheetRow": 5,
+      "kind": "buy",
+      "grams": 30,
+      "rate": 95,
+      "storedH": 0,
+      "tl": 2850
+    },
+    {
+      "sheetRow": 6,
+      "kind": "buy",
+      "grams": 18,
+      "rate": 133,
+      "storedH": 18,
+      "tl": 2394
+    },
+    {
+      "sheetRow": 7,
+      "kind": "buy",
+      "grams": 45,
+      "rate": 101,
+      "storedH": 0,
+      "tl": 4545
+    },
+    {
+      "sheetRow": 8,
+      "kind": "buy",
+      "grams": 22,
+      "rate": 140,
+      "storedH": 22,
+      "tl": 3080
+    },
+    {
+      "sheetRow": 9,
+      "kind": "buy",
+      "grams": 38,
+      "rate": 108,
+      "storedH": 11,
+      "tl": 4104
+    },
+    {
+      "sheetRow": 10,
+      "kind": "buy",
+      "grams": 55,
+      "rate": 90,
+      "storedH": 0,
+      "tl": 4950
+    },
+    {
+      "sheetRow": 11,
+      "kind": "buy",
+      "grams": 28,
+      "rate": 126,
+      "storedH": 28,
+      "tl": 3528
+    },
+    {
+      "sheetRow": 12,
+      "kind": "buy",
+      "grams": 35,
+      "rate": 115,
+      "storedH": 35,
+      "tl": 4025
+    },
+    {
+      "sheetRow": 13,
+      "kind": "buy",
+      "grams": 42,
+      "rate": 97,
+      "storedH": 0,
+      "tl": 4074
+    },
+    {
+      "sheetRow": 14,
+      "kind": "buy",
+      "grams": 16,
+      "rate": 144,
+      "storedH": 16,
+      "tl": 2304
+    },
+    {
+      "sheetRow": 15,
+      "kind": "buy",
+      "grams": 50,
+      "rate": 105,
+      "storedH": 0,
+      "tl": 5250
+    },
+    {
+      "sheetRow": 16,
+      "kind": "buy",
+      "grams": 24,
+      "rate": 130,
+      "storedH": 24,
+      "tl": 3120
+    },
+    {
+      "sheetRow": 17,
+      "kind": "buy",
+      "grams": 33,
+      "rate": 89,
+      "storedH": 0,
+      "tl": 2937
+    },
+    {
+      "sheetRow": 18,
+      "kind": "buy",
+      "grams": 27,
+      "rate": 118,
+      "storedH": 27,
+      "tl": 3186
+    },
+    {
+      "sheetRow": 19,
+      "kind": "buy",
+      "grams": 20,
+      "rate": 137,
+      "storedH": 20,
+      "tl": 2740
+    },
+    {
+      "sheetRow": 20,
+      "kind": "sell",
+      "grams": 50,
+      "rate": 110,
+      "storedH": 0,
+      "tl": 5500,
+      "date": "2025-02-20"
+    },
+    {
+      "sheetRow": 21,
+      "kind": "sell",
+      "grams": 34,
+      "rate": 112,
+      "storedH": 0,
+      "tl": 3808
+    },
+    {
+      "sheetRow": 22,
+      "kind": "sell",
+      "grams": 25,
+      "rate": 122,
+      "storedH": 0,
+      "tl": 3050
+    },
+    {
+      "sheetRow": 23,
+      "kind": "sell",
+      "grams": 42,
+      "rate": 96,
+      "storedH": 0,
+      "tl": 4032
+    },
+    {
+      "sheetRow": 24,
+      "kind": "sell",
+      "grams": 18,
+      "rate": 141,
+      "storedH": 0,
+      "tl": 2538
+    },
+    {
+      "sheetRow": 25,
+      "kind": "sell",
+      "grams": 38,
+      "rate": 104,
+      "storedH": 0,
+      "tl": 3952
+    },
+    {
+      "sheetRow": 26,
+      "kind": "sell",
+      "grams": 30,
+      "rate": 128,
+      "storedH": 0,
+      "tl": 3840
+    },
+    {
+      "sheetRow": 27,
+      "kind": "sell",
+      "grams": 45,
+      "rate": 99,
+      "storedH": 0,
+      "tl": 4455
+    },
+    {
+      "sheetRow": 28,
+      "kind": "sell",
+      "grams": 22,
+      "rate": 135,
+      "storedH": 0,
+      "tl": 2970
+    },
+    {
+      "sheetRow": 29,
+      "kind": "sell",
+      "grams": 27,
+      "rate": 117,
+      "storedH": 0,
+      "tl": 3159
+    },
+    {
+      "sheetRow": 30,
+      "kind": "sell",
+      "grams": 16,
+      "rate": 89,
+      "storedH": 0,
+      "tl": 1424
+    }
+  ]
+}
