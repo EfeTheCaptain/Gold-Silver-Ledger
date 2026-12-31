@@ -129,6 +129,20 @@ still shown only as a labelled reference.
 - Personal-data scan before release: `node tools/release-check.mjs`
 - More design notes and decision history are in [`docs/`](docs/README.md).
 
+## Release notes
+
+### v1.0.0
+
+First public release.
+
+- Separate Gold and Silver ledgers (own records, own rate, own export), switched in the header.
+- LOFO lot costing, realised profit/loss, held grams and all-in, shown in Bands, Dashboard, Ledger
+  and Data screens.
+- Per-metal market reference with selectable source and an optional custom API URL; the reference
+  never feeds a profit figure.
+- XLSX, CSV and JSON import/export per metal.
+- Turkish and English UI, light/dark, four text sizes, installable offline PWA.
+
 ## Disclaimer
 
 Not financial advice. Market values are reference figures shown for context and never change any
