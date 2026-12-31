@@ -55,7 +55,7 @@ await group('launcher helper starts, reports PID, and replaces an old server', a
   try {
     const r1 = runHelper(port, appDir);
     check(r1.status === 0, 'first start exit=' + r1.status + ' out=' + String(r1.stdout || '').slice(0, 300));
-    const m1 = /Silver ledger server PID: (\d+)/.exec(String(r1.stdout || ''));
+    const m1 = /Gold-Silver Ledger server PID: (\d+)/.exec(String(r1.stdout || ''));
     check(!!m1, 'PID line missing: ' + String(r1.stdout || '').slice(0, 300));
     pid1 = Number(m1[1]);
     check(pid1 > 0, 'pid1 invalid');
@@ -64,9 +64,9 @@ await group('launcher helper starts, reports PID, and replaces an old server', a
 
     const r2 = runHelper(port, appDir);
     check(r2.status === 0, 'second start exit=' + r2.status + ' out=' + String(r2.stdout || '').slice(0, 300));
-    check(String(r2.stdout || '').includes('Stopping old Silver ledger server (PID ' + pid1),
+    check(String(r2.stdout || '').includes('Stopping old Gold-Silver Ledger server (PID ' + pid1),
       'did not report stopping old PID: ' + String(r2.stdout || '').slice(0, 300));
-    const m2 = /Silver ledger server PID: (\d+)/.exec(String(r2.stdout || ''));
+    const m2 = /Gold-Silver Ledger server PID: (\d+)/.exec(String(r2.stdout || ''));
     check(!!m2, 'second PID line missing');
     pid2 = Number(m2[1]);
     check(pid2 !== pid1, 'PID should change');

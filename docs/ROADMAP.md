@@ -724,3 +724,14 @@ History is NOT rewritten ([decided user 2026-12-31]). The latest commit ships cl
 2. X5 HEAD verification block (items 0 and 3) → clean output pasted into docs/CHANGES.md (sanitised form).
 3. git status shows only intended files; exports/ and fixtures/private/ ignored.
 4. git log --oneline | head -3 shows the release commit on top; history preserved, no rewrite.
+
+## Stage Y — Round 6 record: app rename and per-metal market state (implemented and committed 16ae282, 2026-12-31)
+
+Not a plan: this stage was implemented and committed before this entry was written. Kept as the record; Stage W and Stage X contracts above stand unchanged. Detail lives in SPEC §14.
+
+- **Y0 Name.** Visible name "Gold-Silver Ledger" / "Altın-Gümüş Defteri" (`app.title`, `index.html` title, manifest, README, LICENSE, comments, launcher messages in `tools/launcher.mjs` and `start-silver.cmd`). Identifiers kept for compatibility: DB `silver-ledger`; keys `silver:prefs`, `silver:textSize`, `log`, `log:gold`; format `silver-ledger-export`; server identity `{ app: 'silver-ledger', version: '3' }`.
+- **Y1 Per-metal market state (bug fix).** The gold tab showed the silver reference because market state was shared and `refreshMarket` passed no metal. Market state (`result`, `fetchedAt`, `loading`) is now per metal; `refreshMarket` passes `metal` + `preferredSource` + `customUrl` from `prefs.sources[metal]`; metal switch refreshes the reference. New actions `setMetalSource(metal, source)`, `setMetalApi(metal, url)`.
+- **Y2 Prefs sources.** `sources: { silver: { source: '', api: '' }, gold: { source: '', api: '' } }` in `silver:prefs`; `source` `''` (auto) or a built-in id or `custom`; `api` empty or an `http(s)` URL; invalid values dropped on read.
+- **Y3 market.js.** `fetchReference` takes optional `preferredSource`/`customUrl`; custom API first when set (`sourceId 'custom'`, attribution `Data: custom API`); preferred built-in first, default order fallback; no-options behaviour unchanged. Custom API is reference-only.
+- **Y4 Settings popover.** Per-metal source select + optional custom API URL input; TR/EN keys `settings.marketSource`, `settings.source.auto`, `settings.apiOptional`, `settings.sourceNote`.
+- **Y5 Service worker and tests.** `CACHE_NAME 'silver-ledger-v7'` (v6 removed); `test/sw-policy.test.mjs` updated; new `test/round6-market.test.mjs`. Verification: gate `PASS 206 / FAIL 0`; release-check clean; `SMOKE PASS`; `PROBE PASS 114/114`.

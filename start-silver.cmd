@@ -5,7 +5,7 @@ cd /d "%~dp0"
 set "PORT=8080"
 
 echo.
-echo  Silver ledger - starting...
+echo  Gold-Silver Ledger - starting...
 echo.
 
 set "NODE_EXE="
@@ -22,14 +22,14 @@ if not defined NODE_EXE (
   exit /b 1
 )
 
-rem ---- stop any old Silver ledger server or launcher window, then start fresh
+rem ---- stop any old Gold-Silver Ledger server or launcher window, then start fresh
 netstat -ano | findstr /c:":%PORT% " >nul 2>nul
 "%NODE_EXE%" "%~dp0tools\launcher.mjs" start %PORT%
 set "RC=%errorlevel%"
 if "%RC%"=="0" goto started
 if "%RC%"=="3" goto portbusy
 echo.
-echo  Silver ledger could not start. See the message above.
+echo  Gold-Silver Ledger could not start. See the message above.
 pause
 exit /b 1
 :started
@@ -42,7 +42,7 @@ exit /b 0
 :portbusy
 echo.
 echo  WARNING: port %PORT% is already in use by another program.
-echo  That program is not the Silver ledger. A different port would use a
+echo  That program is not Gold-Silver Ledger. A different port would use a
 echo  different browser data store, so your previously saved ledger would
 echo  look empty.
 echo.
@@ -56,6 +56,6 @@ start "" "http://localhost:%PORT%/"
 pause
 exit /b 0
 :failed2
-echo  Silver ledger could not start on port %PORT%.
+echo  Gold-Silver Ledger could not start on port %PORT%.
 pause
 exit /b 1

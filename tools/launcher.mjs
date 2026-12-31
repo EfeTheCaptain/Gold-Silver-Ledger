@@ -1,7 +1,7 @@
 /**
  * tools/launcher.mjs — helper for start-silver.cmd.
  *
- * Finds and stops any previous Silver ledger server and any previous launcher
+ * Finds and stops any previous Gold-Silver Ledger server and any previous launcher
  * window, then starts a fresh server and prints the new server PID.
  *
  * Usage: node tools/launcher.mjs start <port>
@@ -125,7 +125,7 @@ async function start(port) {
 
   const olds = await findOldServers(ports);
   for (const s of olds) {
-    console.log('Stopping old Silver ledger server (PID ' + s.pid + ', port ' + s.port + ')');
+    console.log('Stopping old Gold-Silver Ledger server (PID ' + s.pid + ', port ' + s.port + ')');
     killPid(s.pid, true);
   }
 
@@ -165,12 +165,12 @@ async function start(port) {
     if (id) break;
   }
   if (!id) {
-    console.log('The Silver ledger server did not answer on port ' + port + '.');
+    console.log('The Gold-Silver Ledger server did not answer on port ' + port + '.');
     return 1;
   }
   const pid = Number(id.pid) || listenerPids(port)[0] || child.pid;
-  console.log('Silver ledger server PID: ' + pid);
-  console.log('Silver ledger is running: http://localhost:' + port + '/');
+  console.log('Gold-Silver Ledger server PID: ' + pid);
+  console.log('Gold-Silver Ledger is running: http://localhost:' + port + '/');
   return 0;
 }
 

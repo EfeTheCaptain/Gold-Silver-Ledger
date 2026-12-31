@@ -1,4 +1,4 @@
-/* server.mjs — static file server for the Silver ledger (local-only, dependency-free).
+/* server.mjs — static file server for Gold-Silver Ledger (local-only, dependency-free).
  *
  * The app is ES modules: they will not load over file://, so this replaces tools/serve.mjs
  * for double-click use. Serves the folder this file sits in (repo root) on 127.0.0.1:8080.
@@ -144,6 +144,6 @@ if (isMain) {
   });
 
   server.listen(PORT, '127.0.0.1', () => {
-    console.log('Silver ledger: serving ' + ROOT + ' on http://localhost:' + PORT);
+    console.log('Gold-Silver Ledger: serving ' + ROOT + ' on http://localhost:' + PORT);
   });
 }

@@ -1,4 +1,4 @@
-/* main.js — Silver Ledger bootstrap & wiring.
+/* main.js — Gold-Silver Ledger bootstrap & wiring.
  *
  * Owns the five containers: #app-title, #app-nav, #rate-box, #screen,
  * #app-footer. #rate-box and #screen are re-rendered on state change via the

@@ -1543,3 +1543,37 @@ Shape:
 - Tabs: `role="tablist"` markup (§13.1), not aria-pressed buttons.
 - Fixtures: `.xlsx` synthetic sample; tests read JSON directly; `--check` owns the real-value comparison.
 - Real numbers removed from SPEC and ROADMAP.
+
+## 14. Round 6 — app rename and per-metal market state (2026-12-31; implemented and committed 16ae282)
+
+Record of what was built. Nothing in §1–13 changes; all Stage W/X contracts stand.
+
+### 14.0 App name, compatibility kept
+
+- Visible name is now "Gold-Silver Ledger" (EN) / "Altın-Gümüş Defteri" (TR): `app.title`, `index.html` title, manifest, README, LICENSE, code comments, launcher messages (`tools/launcher.mjs`, `start-silver.cmd`).
+- Identifiers unchanged for compatibility: DB name `silver-ledger`; storage keys `silver:prefs`, `silver:textSize`, `log`, `log:gold`; export format `silver-ledger-export`; server identity `{ app: 'silver-ledger', version: '3' }`. No migration.
+
+### 14.1 Per-metal market state (bug fix)
+
+- Bug: the gold tab showed the silver reference rate because `refreshMarket` called the fetcher without `metal` and market state was shared between metals.
+- Market state is now per metal: `result`, `fetchedAt` and `loading` are held per metal. `refreshMarket` passes `metal` plus `preferredSource` and `customUrl` from `prefs.sources[metal]`. Switching metals refreshes the reference for the active metal.
+- New state actions: `setMetalSource(metal, source)`, `setMetalApi(metal, url)`.
+
+### 14.2 Prefs: per-metal market sources
+
+- `silver:prefs` gains `sources: { silver: { source: '', api: '' }, gold: { source: '', api: '' } }`.
+- `source` is `''` (auto) or one of `currency-api-tr`, `jsdelivr`, `turkpidya`, `composite`, `custom`. `api` is empty or an `http(s)` URL. Invalid values are dropped on read.
+
+### 14.3 market.js
+
+- `fetchReference` accepts optional `preferredSource` and `customUrl`. A set custom API is tried first (`sourceId 'custom'`, attribution `Data: custom API`, `{ single, ok }` shape). A preferred built-in source goes first; without it the default order is the fallback. With no options the default behaviour is unchanged (silver, legacy order).
+- The custom API is reference-only and never feeds profit, held, avg or break-even.
+
+### 14.4 Settings popover and i18n
+
+- The Settings popover gains a per-metal source select and an optional custom API URL input. New TR/EN keys: `settings.marketSource`, `settings.source.auto`, `settings.apiOptional`, `settings.sourceNote`.
+
+### 14.5 Service worker, tests, verification
+
+- `CACHE_NAME = 'silver-ledger-v7'` (v6 removed); `test/sw-policy.test.mjs` updated. New `test/round6-market.test.mjs`.
+- Verification: gate `PASS 206 / FAIL 0`; release-check clean; `SMOKE PASS`; probe `PROBE PASS 114/114`.

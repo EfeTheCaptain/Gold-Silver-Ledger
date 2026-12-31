@@ -1,4 +1,4 @@
-# INTERVIEW — Gümüş Defteri
+# INTERVIEW — Altın-Gümüş Defteri (Gold-Silver Ledger)
 
 ## 2026-12-20 — round 1 (product shape)
 
@@ -73,3 +73,14 @@ Decision taken (no further user question; user said act autonomously on non-crit
 
 2026-12-31 round 5 | Orchestrator asked three release questions via the question tool. Q1 test data in the repo -> A "Fake sample public, real stays local": the public repo ships a synthetic sample ledger and its own generated expected numbers; the user's real workbook, real 29 transactions and real golden values stay on his disk untracked. Q2 development logs -> A "Clean and publish them": docs/*.md are sanitised (no absolute paths, LAN IPs, device names, author name, personal quotes) and published. Q3 history rewrite -> A "Only clean the latest commit": no history rewrite; the latest commit ships clean and old commits keep their old content.
 2026-12-27 round 4 | User feedback from an annotated screenshot (kept locally, not part of this repository): the user said the Bands rate map slit is confusing, a lane row value is unclear, and some legend/card items are redundant or poorly aligned or unreadable. -> Orchestrator: de-dup Bands screen (lanes are the value source), make marks visible + labelled, align card row, fix dark-mode contrast. Decided autonomously per standing preference.
+
+## 2026-12-31 — round 6 (rename, gold reference fix, editable APIs)
+
+User request (verbatim): "Silver Ledger" Change the name to Gold-Silver Ledger. Gold values are certainly wrong (69.8447) tl/g. In the settings let apis be editable. Gold/Silver source and/or api(optional).
+
+| # | Question (plain English) | Decision | Source |
+|---|---|---|---|
+| 1 | What is wrong with the gold tab reference? | Bug: the market fetch did not pass the active metal and one shared cache served silver xag_gram (69.8447) to gold. Fixed with per-metal market cache and metal/source passed to the fetcher. | diagnosis |
+| 2 | What exactly gets renamed? | Visible name → Gold-Silver Ledger (TR Altın-Gümüş Defteri): title, i18n, manifest, README, LICENSE, comments, launcher text. DB name, storage keys, export format and server identity stay for compatibility. | self-decided (routine scope) |
+| 3 | How are APIs editable? | Settings popover: per metal (Gold / Silver) a source select (Automatic, currency-api-tr, jsdelivr, turkpidya, composite, custom) and an optional custom API URL (http/https only). Saved in silver:prefs sources. A custom URL is tried first when set; built-in fallback order still applies. | self-decided (user asked "source and/or api (optional)") |
+| 4 | Does the custom API feed profit or change figures? | No. It is a market reference only, labelled "Data: custom API", never feeds any profit figure. | standing non-negotiable |

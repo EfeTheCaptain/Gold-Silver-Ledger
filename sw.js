@@ -1,4 +1,4 @@
-/* sw.js — service worker for the Silver ledger app.
+/* sw.js — service worker for the Gold-Silver Ledger app.
  *
  * Install: precache the app shell. Activate: delete caches that are not the
  * current one. Fetch: pass through non-GET and cross-origin requests. Market data
