@@ -42,16 +42,49 @@ export const METAL_CONFIG = {
   gold: { portfolioId: 'default', logKey: 'log:gold', fileStem: 'altin-defteri', marketMetal: 'gold' },
 };
 
+export const METAL_SOURCE_IDS = ['', 'currency-api-tr', 'jsdelivr', 'turkpidya', 'composite', 'custom'];
+
 const DEFAULT_PREFS = Object.freeze({
   lang: 'tr',
   plainDecimal: false,
   bandEdge: DEFAULT_BAND_EDGE,
   metal: DEFAULT_METAL,
   rates: { silver: null, gold: null },
+  sources: { silver: { source: '', api: '' }, gold: { source: '', api: '' } },
 });
 
 function isSafeNumber(v) {
   return typeof v === 'number' && Number.isFinite(v);
+}
+
+export function isValidApiUrl(value) {
+  if (typeof value !== 'string') return false;
+  const s = value.trim();
+  if (s === '' || s.length > 2048) return false;
+  let u;
+  try {
+    u = new URL(s);
+  } catch {
+    return false;
+  }
+  return u.protocol === 'http:' || u.protocol === 'https:';
+}
+
+function normalizeSources(raw) {
+  const out = { silver: { source: '', api: '' }, gold: { source: '', api: '' } };
+  if (!raw || typeof raw !== 'object') return out;
+  for (const metal of ['silver', 'gold']) {
+    const r = raw[metal];
+    if (!r || typeof r !== 'object') continue;
+    if (typeof r.source === 'string' && METAL_SOURCE_IDS.indexOf(r.source.trim()) !== -1) {
+      out[metal].source = r.source.trim();
+    }
+    if (typeof r.api === 'string') {
+      const trimmed = r.api.trim();
+      out[metal].api = trimmed !== '' && isValidApiUrl(trimmed) ? trimmed : '';
+    }
+  }
+  return out;
 }
 
 function normalizeRate(rate) {
@@ -87,6 +120,7 @@ export function readPrefs(storage = safeLocalStorage()) {
     bandEdge: DEFAULT_BAND_EDGE,
     metal: DEFAULT_METAL,
     rates: { silver: null, gold: null },
+    sources: { silver: { source: '', api: '' }, gold: { source: '', api: '' } },
   };
   if (!storage) return prefs;
   let raw = null;
@@ -111,6 +145,7 @@ export function readPrefs(storage = safeLocalStorage()) {
       : (ratesIn.silver != null ? normalizeRate(ratesIn.silver) : null);
     const goldRate = ratesIn.gold != null ? normalizeRate(ratesIn.gold) : null;
     prefs.rates = { silver: silverRate, gold: goldRate };
+    prefs.sources = normalizeSources(parsed.sources);
   } catch {
     // corrupt prefs: fall back to defaults, never crash
   }
@@ -126,6 +161,7 @@ export function writePrefs(prefs, storage = safeLocalStorage()) {
       bandEdge: prefs.bandEdge,
       metal: prefs.metal,
       rates: prefs.rates,
+      sources: prefs.sources,
     }));
     return true;
   } catch {
@@ -190,9 +226,11 @@ export function createAppState(deps = {}) {
   let lastSaved = null;
   let status = null;
   let error = null;
-  let marketResult = null;
-  let marketFetchedAt = 0;
-  let marketLoading = false;
+  const marketByMetal = {
+    silver: { result: null, fetchedAt: 0, loading: false },
+    gold: { result: null, fetchedAt: 0, loading: false },
+  };
+  const marketSeq = { silver: 0, gold: 0 };
   let pendingImport = null;
   let logDirty = false;
   let saveTimer = null;
@@ -238,9 +276,14 @@ export function createAppState(deps = {}) {
     error: null,
   };
 
+  function activeMarket() {
+    return marketByMetal[currentMetal] || marketByMetal.silver;
+  }
+
   function buildSnapshot() {
     const computed = recompute(logRef.log, prefs.bandEdge, PORTFOLIO_ID);
-    const rs = rateStatus(activeRate(), marketResult, nowFn());
+    const am = activeMarket();
+    const rs = rateStatus(activeRate(), am.result, nowFn());
     const snap = {
       ready: base.ready,
       screen: base.screen,
@@ -262,7 +305,11 @@ export function createAppState(deps = {}) {
         driftRatio: rs.driftRatio,
         reasons: Array.isArray(rs.reasons) ? rs.reasons.slice() : [],
       },
-      market: { loading: marketLoading, result: marketResult },
+      market: { loading: am.loading, result: am.result },
+      sources: {
+        silver: { source: prefs.sources.silver.source, api: prefs.sources.silver.api },
+        gold: { source: prefs.sources.gold.source, api: prefs.sources.gold.api },
+      },
       pendingImport: pendingImport ? { rows: pendingImport.rows, summary: pendingImport.summary } : null,
       lastSaved,
       status,
@@ -489,12 +536,43 @@ export function createAppState(deps = {}) {
     notify();
   }
 
-  async function refreshMarket(force = false) {
-    if (marketLoading) return marketResult;
-    const fresh = marketResult && marketResult.value != null && nowFn() - marketFetchedAt < MARKET_CACHE_MS;
-    if (fresh && !force) return marketResult;
+  function setMetalSource(metal, source) {
+    if (metal !== 'silver' && metal !== 'gold') return false;
+    const s = typeof source === 'string' ? source.trim() : '';
+    if (METAL_SOURCE_IDS.indexOf(s) === -1) return false;
+    if (prefs.sources[metal].source === s) return true;
+    prefs.sources[metal].source = s;
+    persistPrefs();
+    marketSeq[metal] += 1;
+    marketByMetal[metal].result = null;
+    marketByMetal[metal].fetchedAt = 0;
+    notify();
+    return true;
+  }
 
-    marketLoading = true;
+  function setMetalApi(metal, url) {
+    if (metal !== 'silver' && metal !== 'gold') return false;
+    const raw = typeof url === 'string' ? url.trim() : '';
+    if (raw !== '' && !isValidApiUrl(raw)) return false;
+    if (prefs.sources[metal].api === raw) return true;
+    prefs.sources[metal].api = raw;
+    persistPrefs();
+    marketSeq[metal] += 1;
+    marketByMetal[metal].result = null;
+    marketByMetal[metal].fetchedAt = 0;
+    notify();
+    return true;
+  }
+
+  async function refreshMarket(force = false) {
+    const metal = currentMetal;
+    const slot = marketByMetal[metal];
+    if (slot.loading) return slot.result;
+    const fresh = slot.result && slot.result.value != null && nowFn() - slot.fetchedAt < MARKET_CACHE_MS;
+    if (fresh && !force) return slot.result;
+
+    const seq = marketSeq[metal];
+    slot.loading = true;
     notify();
     try {
       let fetcher;
@@ -504,36 +582,48 @@ export function createAppState(deps = {}) {
         const mod = await import('../ui/market.js');
         fetcher = mod.fetchReference;
       }
-      const result = fetcher ? await fetcher({ fetchImpl: deps.fetchImpl || fetch, now: nowFn }) : null;
-      marketResult = result || {
-        status: 'unavailable',
-        value: null,
-        candidates: [],
-        crossCheck: { status: 'none', spreadPct: null },
-        attempts: [],
-        fetchedAt: new Date(nowFn()).toISOString(),
-      };
-      marketFetchedAt = nowFn();
+      const src = prefs.sources[metal] || { source: '', api: '' };
+      const result = fetcher ? await fetcher({
+        fetchImpl: deps.fetchImpl || fetch,
+        now: nowFn,
+        metal,
+        preferredSource: src.source || '',
+        customUrl: src.api || '',
+      }) : null;
+      if (marketSeq[metal] === seq) {
+        slot.result = result || {
+          status: 'unavailable',
+          value: null,
+          candidates: [],
+          crossCheck: { status: 'none', spreadPct: null },
+          attempts: [],
+          fetchedAt: new Date(nowFn()).toISOString(),
+        };
+        slot.fetchedAt = nowFn();
+      }
     } catch {
-      marketResult = {
-        status: 'unavailable',
-        value: null,
-        candidates: [],
-        crossCheck: { status: 'none', spreadPct: null },
-        attempts: [],
-        fetchedAt: new Date(nowFn()).toISOString(),
-      };
+      if (marketSeq[metal] === seq) {
+        slot.result = {
+          status: 'unavailable',
+          value: null,
+          candidates: [],
+          crossCheck: { status: 'none', spreadPct: null },
+          attempts: [],
+          fetchedAt: new Date(nowFn()).toISOString(),
+        };
+      }
     } finally {
-      marketLoading = false;
+      slot.loading = false;
       notify();
     }
-    return marketResult;
+    return slot.result;
   }
 
   function useReferenceRate() {
-    if (!marketResult || marketResult.value == null) return false;
-    setRate(marketResult.value, 'fetched', marketResult.candidates && marketResult.candidates[0]
-      ? marketResult.candidates[0].sourceId
+    const result = activeMarket().result;
+    if (!result || result.value == null) return false;
+    setRate(result.value, 'fetched', result.candidates && result.candidates[0]
+      ? result.candidates[0].sourceId
       : null);
     return true;
   }
@@ -967,6 +1057,8 @@ export function createAppState(deps = {}) {
     setPlainDecimal,
     setBandEdge,
     setRate,
+    setMetalSource,
+    setMetalApi,
     refreshMarket,
     useReferenceRate,
     addRow,
@@ -1010,8 +1102,8 @@ export function createAppState(deps = {}) {
         notify();
       },
       setMarket: (result) => {
-        marketResult = result || null;
-        marketLoading = false;
+        marketByMetal[currentMetal].result = result || null;
+        marketByMetal[currentMetal].loading = false;
         notify();
       },
       dispose: () => {

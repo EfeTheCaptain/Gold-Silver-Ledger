@@ -1,5 +1,5 @@
 const TR = {
-  'app.title': 'Gümüş Defteri',
+  'app.title': 'Altın-Gümüş Defteri',
   'nav.range': 'Bantlar',
   'nav.dashboard': 'Panel',
   'nav.ledger': 'Defter',
@@ -118,6 +118,10 @@ const TR = {
   'settings.size.large': 'Büyük',
   'settings.size.xl': 'XL',
   'settings.textSizeTip': 'Yazı boyutunu yalnızca bu cihazda değiştirir; verileriniz etkilenmez.',
+  'settings.marketSource': 'Piyasa Kaynağı',
+  'settings.source.auto': 'Otomatik',
+  'settings.apiOptional': 'Özel API adresi (isteğe bağlı)',
+  'settings.sourceNote': 'Yalnızca piyasa referansını etkiler; hiçbir kâr hesabına girmez.',
   'explore.preview': 'Yalnızca önizleme, hiçbir şeyi değiştirmez.',
   'explore.rowRate': 'Kur',
   'explore.rowHeld': 'Bekleyen Değer',
@@ -182,7 +186,7 @@ const TR = {
 };
 
 const EN = {
-  'app.title': 'Silver Ledger',
+  'app.title': 'Gold-Silver Ledger',
   'nav.range': 'Bands',
   'nav.dashboard': 'Dashboard',
   'nav.ledger': 'Ledger',
@@ -301,6 +305,10 @@ const EN = {
   'settings.size.large': 'Large',
   'settings.size.xl': 'XL',
   'settings.textSizeTip': 'Changes text size on this device only. Your data is not affected.',
+  'settings.marketSource': 'Market Source',
+  'settings.source.auto': 'Automatic',
+  'settings.apiOptional': 'Custom API URL (optional)',
+  'settings.sourceNote': 'Affects the market reference only; it never feeds any profit figure.',
   'explore.preview': 'Preview only, changes nothing.',
   'explore.rowRate': 'Rate',
   'explore.rowHeld': 'Held Value',

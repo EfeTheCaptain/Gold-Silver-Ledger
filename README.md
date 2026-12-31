@@ -1,8 +1,8 @@
-# Silver Ledger
+# Gold-Silver Ledger
 
-Gümüş Defteri
+Altın-Gümüş Defteri
 
-Silver Ledger is a local-first, offline personal ledger for silver and gold purchases and sales. It runs entirely in the browser, keeps data on the device in IndexedDB, requires no account and no paid dependency, and makes no forecasts. The market reference is informational only and never feeds any profit figure.
+Gold-Silver Ledger is a local-first, offline personal ledger for gold and silver purchases and sales. It runs entirely in the browser, keeps data on the device in IndexedDB, requires no account and no paid dependency, and makes no forecasts. The market reference is informational only and never feeds any profit figure.
 
 ## Quick start
 
@@ -13,7 +13,8 @@ Silver Ledger is a local-first, offline personal ledger for silver and gold purc
 
 ## Features
 
-- Two separate ledgers, Silver and Gold, switched with a tab in the header; each keeps its own records, rate and export files.
+- Two separate ledgers, Gold and Silver, switched with a tab in the header; each keeps its own records, rate and export files.
+- Settings let you pick the market reference source per metal and optionally enter your own price API URL.
 - Four screens: Bands, Dashboard, Ledger, Data.
 - LOFO (lowest-cost-first-out) costing and a lot register.
 - Rate bands around the held average rate, with an adjustable edge.

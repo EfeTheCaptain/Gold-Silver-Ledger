@@ -12,6 +12,13 @@ const MIRROR_URL = 'https://cdn.jsdelivr.net/gh/MehmetAkgul/currency-api-tr@main
 const TURKPIDYA_URL_TEMPLATE = 'https://turkpidya.com/wp-json/turkpidya-data/v1/gold?category=';
 const GOLD_API_URL_TEMPLATE = 'https://api.gold-api.com/price/';
 const ER_API_URL = 'https://open.er-api.com/v6/latest/USD';
+const CUSTOM_ATTRIBUTION = 'Data: custom API';
+const CUSTOM_LABEL = 'custom';
+const SOURCE_URLS = {
+  'currency-api-tr': PRIMARY_URL,
+  jsdelivr: MIRROR_URL,
+};
+const DIRECT_SOURCE_IDS = ['currency-api-tr', 'jsdelivr', 'turkpidya', 'composite'];
 
 const CURRENCY_ATTRIBUTION = 'Data: MehmetAkgul/currency-api-tr (MIT License)';
 const TURKPIDYA_URL_DEFAULT = 'https://turkpidya.com/gold-prices/';
@@ -21,6 +28,8 @@ const OZ_TO_GRAM = 31.1034768;
 // Ordered chain (seam section 6). id/label/attribution are display metadata;
 // each candidate carries its own source-specific label and attribution.
 export const SOURCES = [
+  { id: '', label: 'Auto', attribution: CURRENCY_ATTRIBUTION, kind: 'auto' },
+  { id: 'custom', label: 'Custom API', attribution: CUSTOM_ATTRIBUTION, kind: 'custom' },
   { id: 'currency-api-tr', label: 'currency-api-tr', attribution: CURRENCY_ATTRIBUTION, kind: 'direct' },
   { id: 'jsdelivr', label: 'jsdelivr', attribution: CURRENCY_ATTRIBUTION, kind: 'direct' },
   { id: 'turkpidya', label: 'Turkpidya', attribution: 'Data: Turkpidya', kind: 'direct' },
@@ -86,10 +95,17 @@ function parseCurrencyPayload(json, sourceId, currencyKey) {
   };
 }
 
-function parseTurkpidyaPayload(json) {
+function parseTurkpidyaPayload(json, metal = 'silver') {
   const prices = json && Array.isArray(json.prices) ? json.prices : null;
   if (!prices || prices.length === 0) return null;
-  const entry = prices.find((p) => p && p.type === 'gumus') || prices[0];
+  let entry;
+  if (metal === 'gold') {
+    entry = prices.find((p) => p && typeof p.type === 'string' && /altin|gold|gram_altin/i.test(p.type))
+      || prices.find((p) => p && typeof p.name_en === 'string' && /gold/i.test(p.name_en) && !/silver/i.test(p.name_en))
+      || null;
+  } else {
+    entry = prices.find((p) => p && p.type === 'gumus') || prices[0];
+  }
   if (!entry || typeof entry !== 'object') return null;
   const value = mid(entry.buy, entry.sell);
   if (value === null) return null;
@@ -111,12 +127,68 @@ function parseTurkpidyaPayload(json) {
   };
 }
 
-async function tryTurkpidya(doFetch, timeoutMs, url) {
+async function tryTurkpidya(doFetch, timeoutMs, url, metal = 'silver') {
   const a = await attemptSource(url, doFetch, timeoutMs);
   if (a.outcome !== 'ok') return { candidate: null, attempt: { sourceId: 'turkpidya', outcome: a.outcome } };
-  const candidate = parseTurkpidyaPayload(a.json);
+  const candidate = parseTurkpidyaPayload(a.json, metal);
   if (!candidate) return { candidate: null, attempt: { sourceId: 'turkpidya', outcome: 'parse' } };
   return { candidate, attempt: { sourceId: 'turkpidya', outcome: 'ok' } };
+}
+
+// Custom API (optional, user-supplied): a JSON object holding a TL/g number in
+// one of a few common field shapes, or a bare number response. It is a
+// reference only and never feeds any profit figure.
+export function parseCustomPayload(json, url) {
+  if (typeof json === 'number') return finiteNumber(json);
+  if (!json || typeof json !== 'object') return null;
+  const candidates = [
+    json.value, json.rate, json.price, json.buy, json.sell,
+    json.ask, json.bid, json.gram, json.tl, json.gram_try, json.price_try,
+    json.xau_gram, json.xag_gram,
+  ];
+  for (const c of candidates) {
+    const n = finiteNumber(c);
+    if (n !== null && n > 0) return n;
+  }
+  if (json.data && typeof json.data === 'object') {
+    for (const k of ['value', 'rate', 'price', 'buy', 'sell', 'ask', 'bid']) {
+      const n = finiteNumber(json.data[k]);
+      if (n !== null && n > 0) return n;
+    }
+  }
+  if (json.try && typeof json.try === 'object') {
+    for (const k of ['xau_gram', 'xag_gram']) {
+      const row = json.try[k];
+      if (row && typeof row === 'object') {
+        const v = mid(row.bid, row.ask);
+        if (v !== null && v > 0) return v;
+      }
+    }
+  }
+  return null;
+}
+
+async function tryCustom(doFetch, timeoutMs, url) {
+  const a = await attemptSource(url, doFetch, timeoutMs);
+  if (a.outcome !== 'ok') return { candidate: null, attempt: { sourceId: 'custom', outcome: a.outcome } };
+  const value = parseCustomPayload(a.json, url);
+  if (value === null) return { candidate: null, attempt: { sourceId: 'custom', outcome: 'parse' } };
+  const updatedAt = typeof a.json.updated_at === 'string' ? a.json.updated_at
+    : (typeof a.json.updatedAt === 'string' ? a.json.updatedAt : null);
+  return {
+    candidate: {
+      sourceId: 'custom',
+      label: CUSTOM_LABEL,
+      attribution: CUSTOM_ATTRIBUTION,
+      value,
+      valueField: 'custom',
+      updatedAt,
+      staleFlag: null,
+      delayMinutes: null,
+      computed: false,
+    },
+    attempt: { sourceId: 'custom', outcome: 'ok' },
+  };
 }
 
 async function parseComposite(doFetch, timeoutMs, metal) {
@@ -167,6 +239,8 @@ export async function fetchReference(options = {}) {
   const metal = options.metal && METALS.includes(options.metal) ? options.metal : 'silver';
   const currencyKey = METAL_CURRENCY_KEY[metal];
   const turkpidyaUrl = TURKPIDYA_URL_TEMPLATE + METAL_TURKPIDYA_CATEGORY[metal];
+  const preferredSource = typeof options.preferredSource === 'string' ? options.preferredSource.trim() : '';
+  const customUrl = typeof options.customUrl === 'string' ? options.customUrl.trim() : '';
 
   const attempts = [];
   let fetchedAt;
@@ -187,51 +261,51 @@ export async function fetchReference(options = {}) {
     };
   }
 
-  // 1) currency-api-tr (primary)
   let chosen = null;
-  {
-    const a = await attemptSource(PRIMARY_URL, doFetch, timeoutMs);
-    if (a.outcome === 'ok') {
-      const c = parseCurrencyPayload(a.json, 'currency-api-tr', currencyKey);
-      if (c) {
-        chosen = c;
-        attempts.push({ sourceId: 'currency-api-tr', outcome: 'ok' });
-      } else {
-        attempts.push({ sourceId: 'currency-api-tr', outcome: 'parse' });
-      }
-    } else {
-      attempts.push({ sourceId: 'currency-api-tr', outcome: a.outcome });
-    }
-  }
 
-  // 2) jsdelivr (alternate mirror of the same data)
-  if (!chosen) {
-    const a = await attemptSource(MIRROR_URL, doFetch, timeoutMs);
-    if (a.outcome === 'ok') {
-      const c = parseCurrencyPayload(a.json, 'jsdelivr', currencyKey);
-      if (c) {
-        chosen = c;
-        attempts.push({ sourceId: 'jsdelivr', outcome: 'ok' });
-      } else {
-        attempts.push({ sourceId: 'jsdelivr', outcome: 'parse' });
-      }
-    } else {
-      attempts.push({ sourceId: 'jsdelivr', outcome: a.outcome });
-    }
-  }
+  const wantPrimary = (id) => preferredSource === '' || preferredSource === 'auto'
+    || preferredSource === id || preferredSource === 'custom';
 
-  // 3) turkpidya
-  if (!chosen) {
-    const r = await tryTurkpidya(doFetch, timeoutMs, turkpidyaUrl);
+  // 0) custom API (optional, user-supplied): tried before built-ins when set.
+  // Reference only, never feeds any profit figure.
+  if (customUrl !== '') {
+    const r = await tryCustom(doFetch, timeoutMs, customUrl);
     attempts.push(r.attempt);
     if (r.candidate) chosen = r.candidate;
   }
 
-  // 4) composite (gold-api + er-api)
-  if (!chosen) {
-    const r = await parseComposite(doFetch, timeoutMs, metal);
-    for (const a of r.attempts) attempts.push(a);
-    if (r.candidate) chosen = r.candidate;
+  // Preferred built-in goes first, then the rest in default order.
+  const order = preferredSource === 'jsdelivr' ? ['jsdelivr', 'currency-api-tr', 'turkpidya', 'composite']
+    : preferredSource === 'turkpidya' ? ['turkpidya', 'currency-api-tr', 'jsdelivr', 'composite']
+      : preferredSource === 'composite' ? ['composite', 'currency-api-tr', 'jsdelivr', 'turkpidya']
+        : ['currency-api-tr', 'jsdelivr', 'turkpidya', 'composite'];
+
+  for (const step of order) {
+    if (chosen) break;
+    if (!wantPrimary(step)) continue;
+    if (step === 'currency-api-tr' || step === 'jsdelivr') {
+      const url = step === 'currency-api-tr' ? PRIMARY_URL : MIRROR_URL;
+      const a = await attemptSource(url, doFetch, timeoutMs);
+      if (a.outcome === 'ok') {
+        const c = parseCurrencyPayload(a.json, step, currencyKey);
+        if (c) {
+          chosen = c;
+          attempts.push({ sourceId: step, outcome: 'ok' });
+        } else {
+          attempts.push({ sourceId: step, outcome: 'parse' });
+        }
+      } else {
+        attempts.push({ sourceId: step, outcome: a.outcome });
+      }
+    } else if (step === 'turkpidya') {
+      const r = await tryTurkpidya(doFetch, timeoutMs, turkpidyaUrl, metal);
+      attempts.push(r.attempt);
+      if (r.candidate) chosen = r.candidate;
+    } else if (step === 'composite') {
+      const r = await parseComposite(doFetch, timeoutMs, metal);
+      for (const a of r.attempts) attempts.push(a);
+      if (r.candidate) chosen = r.candidate;
+    }
   }
 
   if (!chosen) {
@@ -245,7 +319,8 @@ export async function fetchReference(options = {}) {
     };
   }
 
-  const chosenIsCurrency = chosen.sourceId === 'currency-api-tr' || chosen.sourceId === 'jsdelivr';
+  const chosenIsCurrency = (chosen.sourceId === 'currency-api-tr' || chosen.sourceId === 'jsdelivr')
+    && preferredSource !== 'custom' && preferredSource !== 'turkpidya' && preferredSource !== 'composite';
 
   if (chosenIsCurrency) {
     // Cross-check partner: turkpidya only — never the mirror.

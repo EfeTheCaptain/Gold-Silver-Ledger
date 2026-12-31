@@ -234,6 +234,63 @@ function buildSettings() {
   note.className = 'settings-note';
   pop.appendChild(note);
 
+  // Per-metal market reference source and optional custom API URL.
+  const sources = document.createElement('div');
+  sources.className = 'settings-sources';
+  for (const metal of ['silver', 'gold']) {
+    const block = document.createElement('div');
+    block.className = 'settings-source';
+    block.dataset.sourceMetal = metal;
+
+    const head = document.createElement('p');
+    head.className = 'settings-source-title';
+    head.dataset.sourceTitle = metal;
+    block.appendChild(head);
+
+    const sel = document.createElement('select');
+    sel.className = 'settings-source-select';
+    sel.dataset.sourceSelect = metal;
+    sel.setAttribute('aria-label', t('metal.' + metal) + ' ' + t('settings.marketSource'));
+    for (const id of ['', 'currency-api-tr', 'jsdelivr', 'turkpidya', 'composite', 'custom']) {
+      const opt = document.createElement('option');
+      opt.value = id;
+      opt.textContent = id === '' ? t('settings.source.auto') : id;
+      sel.appendChild(opt);
+    }
+    sel.addEventListener('change', () => {
+      try { app.setMetalSource(metal, sel.value); } catch { /* ignore */ }
+      try { app.refreshMarket(true); } catch { /* ignore */ }
+    });
+    block.appendChild(sel);
+
+    const input = document.createElement('input');
+    input.type = 'url';
+    input.className = 'settings-source-api';
+    input.dataset.sourceApi = metal;
+    input.placeholder = t('settings.apiOptional');
+    input.setAttribute('aria-label', t('metal.' + metal) + ' ' + t('settings.apiOptional'));
+    input.addEventListener('change', () => {
+      const v = String(input.value || '').trim();
+      if (v !== '' && !/^https?:\/\//i.test(v)) {
+        input.setAttribute('aria-invalid', 'true');
+        return;
+      }
+      input.removeAttribute('aria-invalid');
+      try { app.setMetalApi(metal, v); } catch { /* ignore */ }
+      try { app.refreshMarket(true); } catch { /* ignore */ }
+    });
+    block.appendChild(input);
+
+    const hint = document.createElement('p');
+    hint.className = 'settings-source-note';
+    hint.dataset.sourceNote = metal;
+    hint.textContent = t('settings.sourceNote');
+    block.appendChild(hint);
+
+    sources.appendChild(block);
+  }
+  pop.appendChild(sources);
+
   btn.setAttribute('aria-describedby', 'tip-settings-gear');
   const gearTip = document.createElement('span');
   gearTip.className = 'tip tip--end';
@@ -299,6 +356,30 @@ function updateSettingsText() {
     if (body) body.textContent = t('tip.settings.size');
     b.setAttribute('aria-pressed', String(size === current));
   }
+
+  // Source / API rows: labels and current values from state.
+  let snapSources = null;
+  try {
+    const s = app.getState();
+    snapSources = s && s.sources ? s.sources : null;
+  } catch { /* ignore */ }
+  for (const metal of ['silver', 'gold']) {
+    const title = pop.querySelector('[data-source-title="' + metal + '"]');
+    if (title) title.textContent = t('metal.' + metal) + ' · ' + t('settings.marketSource');
+    const sel = pop.querySelector('[data-source-select="' + metal + '"]');
+    if (sel) {
+      const cur = snapSources && snapSources[metal] ? snapSources[metal].source : '';
+      if (document.activeElement !== sel) sel.value = cur || '';
+    }
+    const input = pop.querySelector('[data-source-api="' + metal + '"]');
+    if (input) {
+      const curApi = snapSources && snapSources[metal] ? snapSources[metal].api : '';
+      if (document.activeElement !== input) input.value = curApi || '';
+      input.placeholder = t('settings.apiOptional');
+    }
+    const note = pop.querySelector('[data-source-note="' + metal + '"]');
+    if (note) note.textContent = t('settings.sourceNote');
+  }
 }
 
 function renderNav(snapshot) {
@@ -362,7 +443,15 @@ function ensureMetalTabs() {
     btn.addEventListener('click', () => {
       try {
         if (btn.getAttribute('data-metal') !== currentMetal()) {
-          if (typeof app.setMetal === 'function') app.setMetal(btn.getAttribute('data-metal'));
+          const target = btn.getAttribute('data-metal');
+          void (async () => {
+            try {
+              if (typeof app.setMetal === 'function') await app.setMetal(target);
+            } catch { /* ignore */ }
+            try {
+              if (typeof app.refreshMarket === 'function') await app.refreshMarket();
+            } catch { /* ignore */ }
+          })();
         }
       } catch { /* ignore */ }
     });
@@ -391,9 +480,15 @@ function activateMetalTab(btn) {
   if (!btn) return;
   const m = btn.getAttribute('data-metal');
   if (m !== 'silver' && m !== 'gold') return;
-  try {
-    if (typeof app.setMetal === 'function') app.setMetal(m);
-  } catch { /* ignore */ }
+  const switching = (async () => {
+    try {
+      if (typeof app.setMetal === 'function') await app.setMetal(m);
+    } catch { /* ignore */ }
+    try {
+      if (typeof app.refreshMarket === 'function') await app.refreshMarket();
+    } catch { /* ignore */ }
+  })();
+  void switching;
   const list = document.getElementById('app-metal');
   if (list) syncMetalTabs(list, m);
 }

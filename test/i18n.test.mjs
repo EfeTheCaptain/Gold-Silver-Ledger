@@ -73,7 +73,9 @@ const CONTRACT_KEYS = [
   // V8 (round 4) new keys: the four rate-map mark labels
   'mark.short.ref', 'mark.short.active', 'mark.short.heldAvg', 'mark.short.breakEven',
   // Round 5 tabs lane: metal tabs + data/ledger hints
-  'metal.label', 'metal.silver', 'metal.gold', 'metal.switchTip', 'data.activeMetal', 'gold.emptyHint'
+  'metal.label', 'metal.silver', 'metal.gold', 'metal.switchTip', 'data.activeMetal', 'gold.emptyHint',
+  // Round 6: settings source/API controls
+  'settings.marketSource', 'settings.source.auto', 'settings.apiOptional', 'settings.sourceNote'
 ];
 
 group('LANGS', () => {
@@ -293,7 +295,8 @@ group('new-key value shape and safety', () => {
     'tip.stat.held', 'tip.stat.avg', 'tip.stat.breakEven',
     'tip.explore.slider', 'tip.explore.rate', 'tip.explore.held', 'tip.explore.allIn',
     'tip.map.lane', 'tip.settings.size',
-    'metal.label', 'metal.silver', 'metal.gold', 'metal.switchTip', 'data.activeMetal', 'gold.emptyHint'
+    'metal.label', 'metal.silver', 'metal.gold', 'metal.switchTip', 'data.activeMetal', 'gold.emptyHint',
+    'settings.marketSource', 'settings.source.auto', 'settings.apiOptional', 'settings.sourceNote'
   ]);
   for (const k of newKeys) {
     check(Object.prototype.hasOwnProperty.call(DICT.tr, k), `new key missing in tr: ${k}`);

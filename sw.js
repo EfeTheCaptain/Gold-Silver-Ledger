@@ -8,7 +8,7 @@
  * Never cache identity/endpoint probes (any URL whose pathname starts with /__).
  */
 
-const CACHE_NAME = 'silver-ledger-v6';
+const CACHE_NAME = 'silver-ledger-v7';
 
 // EXACT precache list (one entry per file that exists).
 const PRECACHE = [

@@ -23,10 +23,11 @@ function readRel(p) {
 
 const sw = readRel('../sw.js');
 
-group('sw.js CACHE_NAME is silver-ledger-v6 (not v4)', () => {
+group('sw.js CACHE_NAME is silver-ledger-v7 (not v6)', () => {
   check(!sw.includes('silver-ledger-v4'), 'CACHE_NAME still references silver-ledger-v4');
   check(!sw.includes('silver-ledger-v5'), 'silver-ledger-v5 still present');
-  check(sw.includes('silver-ledger-v6'), 'silver-ledger-v6 missing');
+  check(!sw.includes('silver-ledger-v6'), 'silver-ledger-v6 still present');
+  check(sw.includes('silver-ledger-v7'), 'silver-ledger-v7 missing');
 });
 
 group('sw.js PRECACHE lists the four new UI JS paths', () => {

@@ -1286,6 +1286,42 @@ td.cell-num.value-neg { color: var(--value-neg); font-weight: 600; }
 
 .settings-note { margin: 8px 0 0; font-size: 0.8rem; color: var(--text-muted); }
 
+.settings-sources {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 10px;
+}
+
+.settings-source { display: grid; gap: 4px; }
+
+.settings-source-title {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.settings-source-select,
+.settings-source-api {
+  width: 100%;
+  min-height: 2.2rem;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 0.86rem;
+}
+
+.settings-source-api[aria-invalid="true"] { border-color: var(--danger, #dc2626); }
+.settings-source-select:focus-visible,
+.settings-source-api:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.settings-source-note { margin: 0; font-size: 0.74rem; color: var(--text-faint); }
+
 /* stat strip (Bands top strip and ledger summary) */
 .stat-strip {
   display: grid;

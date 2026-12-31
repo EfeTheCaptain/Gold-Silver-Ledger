@@ -1,4 +1,4 @@
-# docs/ — Gümüş Defteri (Silver ledger app)
+# docs/ — Altın-Gümüş Defteri (Gold-Silver Ledger)
 
 Start here. Each file answers one question; open only what you need. The app is built and runnable via `start-silver.cmd`; UI/UX round 2 is in `SPEC.md` §11 / `ROADMAP.md` Stage U; round 3 is in `SPEC.md` §12 / Stage V.
 
